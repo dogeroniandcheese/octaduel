@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zRFyMQZ4xKGABVXWarFedwe31ymV4NbBZ7p5qkzDHOo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://cdn.jsdelivr.net https://api.datamuse.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; media-src 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vnXA/TmWvb2c7O95nSUqNpNx+BDjp+NI9UDyVZaQ4i0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://cdn.jsdelivr.net https://api.datamuse.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none'; media-src 'none';" />
   <meta name="referrer" content="no-referrer" />
   <title>OctaDuel — 8-Challenge Puzzle Battle Arena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -337,6 +337,7 @@ body.in-arena .od-shell {
 .pg-tile {
   background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px;
 }
+.pg-cal { font-size: 0.62rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
 .pg-bar-track { height: 5px; border-radius: 99px; background: #E5E0D5; overflow: hidden; margin-top: 5px; }
 .pg-bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
 
@@ -449,6 +450,7 @@ body.in-arena .od-shell {
 .vkb-key.exact { background: #059669; color: #fff; border-color: #047857; }
 .vkb-key.near { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
 .vkb-key.elim { background: #E7E5E4; color: #A8A29E; border-color: #D6D3D1; text-decoration: line-through; }
+.vkb-key.out-range { opacity: 0.36; }
 
 /* ==================== 1. SUDOKU ==================== */
 .sdk-body {
@@ -604,9 +606,14 @@ body.in-arena .od-shell {
 }
 .dw-br {
   font-family: var(--mono); font-size: 0.66rem; font-weight: 800; text-align: center;
-  padding: 2px 2px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  padding: 2px 2px; border-radius: 6px; background: var(--bg); border: 1.5px solid var(--border); color: var(--muted);
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 .dw-br.locked { background: #D1FAE5; border-color: #6EE7B7; color: #047857; }
+.dw-br.active-col {
+  border-color: var(--c-driftword); background: #F5F3FF; color: var(--c-driftword);
+  box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.16);
+}
 .dw-rows {
   flex: 1 1 0; min-height: 0; max-height: 310px;
   display: grid; grid-template-rows: repeat(6, minmax(0, 1fr)); gap: clamp(3px, 0.6vh, 6px);
@@ -784,8 +791,17 @@ body.in-arena .od-shell {
 /* ==================== 8. QUICK DRAW ==================== */
 .rx-body {
   flex: 1 1 0; min-height: 0; width: 100%; max-width: 460px; margin: 0 auto;
-  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 8px;
 }
+.rx-flashes { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; }
+.rx-chip {
+  font-family: var(--mono); font-size: 0.72rem; font-weight: 800;
+  padding: 3px 9px; border-radius: 999px; border: 1.5px solid var(--border);
+  background: var(--bg); color: var(--muted); min-width: 78px; text-align: center;
+}
+.rx-chip.active { border-color: var(--c-reflex); background: #FFF7ED; color: #C2410C; }
+.rx-chip.done { border-color: #6EE7B7; background: #ECFDF5; color: #047857; }
+.rx-chip.fs { border-color: #FDA4AF; background: #FFF1F2; color: #BE123C; }
 .rx-beacon {
   width: clamp(112px, 24vh, 160px); height: clamp(112px, 24vh, 160px);
   border-radius: 999px;
@@ -849,8 +865,8 @@ body.in-arena .od-shell {
   .ms-card-inner, .ms-pad { flex: 1 1 0; }
   .ws-body { max-width: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
   .cf-body { max-width: none; flex-direction: row; align-items: center; }
-  .rx-body { flex-direction: row; max-width: none; }
-  .rx-tap-btn { max-width: 240px; height: 120px; }
+  .rx-body { flex-direction: row; flex-wrap: wrap; justify-content: center; max-width: none; }
+  .rx-tap-btn { max-width: 220px; height: 96px; }
 }
 
 /* ==================== COMPACT MOBILE HEADER ==================== */
@@ -1159,6 +1175,7 @@ body.in-arena .od-shell {
       <div class="row" style="justify-content:center;gap:6px">
         <span id="ready-round-pill" class="pill">Round 1 / 8</span>
         <span id="ready-bot-pill" class="pill mono hidden">Bot 1200 ELO</span>
+        <span id="ready-stakes-pill" class="pill mono hidden">Win +24 / Loss -24</span>
       </div>
       <h2 id="ready-title" style="margin:0;font-size:1.85rem">Sudoku</h2>
       <p id="ready-desc" style="margin:0;color:var(--muted);font-size:0.9rem"></p>
@@ -1215,7 +1232,7 @@ body.in-arena .od-shell {
       <div id="tp-feedback" class="arena-fb">Pick 3 cards — each attribute all SAME or all DIFFERENT.</div>
       <div id="tp-grid" class="tp-grid"></div>
       <div class="row" style="justify-content:center;gap:6px;flex-shrink:0">
-        <button id="tp-hint-btn" type="button" class="od-btn od-btn-light od-btn-xs">Pulse Hint</button>
+        <button id="tp-hint-btn" type="button" class="od-btn od-btn-light od-btn-xs">Pulse Hint (<span id="tp-hints-left">2</span>)</button>
         <button id="tp-clear-btn" type="button" class="od-btn od-btn-light od-btn-xs">Clear</button>
       </div>
     </section>
@@ -1227,7 +1244,7 @@ body.in-arena .od-shell {
         <div class="row-nowrap" style="gap:5px">
           <span class="pill" style="color:#B45309">Best: <span id="ws-best-len" class="mono">0</span></span>
           <span class="pill" style="color:#BE123C">Opp: <span id="ws-opp-best" class="mono">0</span></span>
-          <span id="ws-timer" class="timer-pill">30s</span>
+          <span id="ws-timer" class="timer-pill">35s</span>
         </div>
       </div>
       <div class="prog-track"><div id="ws-progress" class="prog-fill" style="background:var(--c-wordsprint)"></div></div>
@@ -1251,7 +1268,7 @@ body.in-arena .od-shell {
         <div class="arena-title"><span class="arena-dot" style="background:var(--c-driftword)"></span>DriftWord</div>
         <div class="row-nowrap" style="gap:5px">
           <span class="pill" style="color:#BE123C">Opp: <span id="dw-opp-status" class="mono">0g</span></span>
-          <span id="dw-timer" class="timer-pill">60s</span>
+          <span id="dw-timer" class="timer-pill">90s</span>
         </div>
       </div>
       <div class="prog-track"><div id="dw-progress" class="prog-fill" style="background:var(--c-driftword)"></div></div>
@@ -1259,7 +1276,7 @@ body.in-arena .od-shell {
         <div class="dw-main">
           <div id="dw-brackets" class="dw-brackets"></div>
           <div id="dw-rows" class="dw-rows"></div>
-          <div id="dw-feedback" class="arena-fb">≤3← / ≤3→ near · ← / → far · ↻ misplaced · Δ total drift</div>
+          <div id="dw-feedback" class="arena-fb">Active column highlighted · ≤3←/→ near · ←/→ far · ↻ misplaced · Δ drift</div>
         </div>
         <aside class="dw-side">
           <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Opponent</div>
@@ -1348,7 +1365,7 @@ body.in-arena .od-shell {
         <div class="row-nowrap" style="gap:5px">
           <span class="pill" style="color:var(--c-clueflurry)">You: <span id="cf-my-score" class="mono">0</span></span>
           <span class="pill" style="color:#BE123C">Opp: <span id="cf-opp-score" class="mono">0</span></span>
-          <span id="cf-timer" class="timer-pill">30s</span>
+          <span id="cf-timer" class="timer-pill">40s</span>
         </div>
       </div>
       <div class="prog-track"><div id="cf-progress" class="prog-fill" style="background:var(--c-clueflurry)"></div></div>
@@ -1378,12 +1395,20 @@ body.in-arena .od-shell {
     <section id="screen-reflex" class="od-card arena-screen hidden">
       <div class="arena-bar">
         <div class="arena-title"><span class="arena-dot" style="background:var(--c-reflex)"></span>Quick Draw</div>
-        <span id="rx-status-pill" class="pill">Armed</span>
+        <div class="row-nowrap" style="gap:5px">
+          <span id="rx-flash-pill" class="pill mono">Flash 1/3</span>
+          <span id="rx-status-pill" class="pill">Armed</span>
+        </div>
       </div>
       <div class="rx-body">
-        <div id="rx-sub" style="font-size:0.9rem;font-weight:700;color:var(--muted);text-align:center">Wait for GREEN, then TAP immediately! Don't jump the gun.</div>
+        <div id="rx-flashes" class="rx-flashes">
+          <span id="rx-chip-0" class="rx-chip active">#1 —</span>
+          <span id="rx-chip-1" class="rx-chip">#2 —</span>
+          <span id="rx-chip-2" class="rx-chip">#3 —</span>
+        </div>
+        <div id="rx-sub" style="font-size:0.86rem;font-weight:700;color:var(--muted);text-align:center">3-flash average! Wait for GREEN, then TAP immediately.</div>
         <div id="rx-beacon" class="rx-beacon">WAIT</div>
-        <div id="rx-readout" class="mono" style="font-size:1.35rem;font-weight:800;min-height:28px;text-align:center"></div>
+        <div id="rx-readout" class="mono" style="font-size:1.25rem;font-weight:800;min-height:26px;text-align:center"></div>
         <button id="rx-tap-btn" type="button" class="rx-tap-btn">TAP!</button>
       </div>
     </section>
@@ -1533,8 +1558,8 @@ body.in-arena .od-shell {
         controls: 'Tap any empty cell, then tap a digit on the 1–9 keypad (remaining counts shown under each digit). Toggle Notes for pencil marks, Erase to clear, and Undo to step back. Desktop supports arrow keys / WASD + 1–9.',
         tips: [
           'Every grid is symmetrically carved and verified to have a single unique solution.',
-          'Conflicts highlight immediately in red; completed digits dim on the numpad.',
-          'Desktop shows your opponent’s live 9×9 progress mini-grid.'
+          'Placing a digit automatically clears matching pencil notes from its row, column, and 3×3 box (Undo restores them cleanly).',
+          'Conflicts highlight immediately in red; completed digits dim on the numpad.'
         ]
       }
     },
@@ -1543,7 +1568,7 @@ body.in-arena .od-shell {
       desc: 'Find valid 3-card sets (all same or all different per attribute) in 90s.',
       manual: {
         goal: 'Spot as many valid 3-card Prism Triples as possible in 90 seconds.',
-        controls: 'Tap 3 cards on the board. Use Pulse Hint to highlight one card from a valid triple, or Clear to deselect.',
+        controls: 'Tap 3 cards on the board. Use Pulse Hint (2 per round) to highlight one card from a valid triple, or Clear to deselect.',
         tips: [
           'Every card has 4 attributes: Count (1, 2, 3), Shape (Diamond, Pill, Wave), Color (Vermilion, Teal, Indigo), and Fill (Solid, Striped, Hollow).',
           'For each attribute independently, the 3 cards must be ALL THE SAME or ALL DIFFERENT.',
@@ -1552,10 +1577,10 @@ body.in-arena .od-shell {
       }
     },
     {
-      id: 'wordsprint', name: 'Word Sprint', short: 'Words', icon: '✎', color: '#D97706', bg: '#FFFBEB', time: '30s',
-      desc: 'Build the single longest valid English word from 15 weighted tiles in 30s.',
+      id: 'wordsprint', name: 'Word Sprint', short: 'Words', icon: '✎', color: '#D97706', bg: '#FFFBEB', time: '35s',
+      desc: 'Build the single longest valid English word from 15 weighted tiles in 35s.',
       manual: {
-        goal: 'Submit the single longest valid English word (min 3 letters) before 30 seconds expire.',
+        goal: 'Submit the single longest valid English word (min 3 letters) before 35 seconds expire.',
         controls: 'Tap letter tiles directly on the rack (no mobile keyboard popup!). Desktop players can also type directly on a hardware keyboard, press Backspace, or press Enter to submit. Tap Shuffle to rearrange letters.',
         tips: [
           'Amber-bordered tiles are vowels; every rack guarantees 5–6 vowels.',
@@ -1564,11 +1589,11 @@ body.in-arena .od-shell {
       }
     },
     {
-      id: 'driftword', name: 'DriftWord', short: 'Drift', icon: '⇄', color: '#7C3AED', bg: '#F5F3FF', time: '60s',
-      desc: 'Crack the 5-letter word with alphabetical compass arrows, brackets, ↻ & Δ.',
+      id: 'driftword', name: 'DriftWord', short: 'Drift', icon: '⇄', color: '#7C3AED', bg: '#F5F3FF', time: '90s',
+      desc: 'Crack the 5-letter word in 90s with A–Z brackets, live key range guide, ↻ & Δ.',
       manual: {
-        goal: 'Deduce the secret 5-letter word within 6 guesses and 60 seconds. Fewer guesses wins; if unsolved, lowest total alphabetical drift Δ wins.',
-        controls: 'Use the built-in QWERTY keyboard (or desktop keyboard) to type 5-letter English words and tap Guess/Enter.',
+        goal: 'Deduce the secret 5-letter word within 6 guesses and 90 seconds. Fewer guesses wins; if unsolved, lowest total alphabetical drift Δ wins.',
+        controls: 'Use the built-in QWERTY keyboard (or desktop keyboard) to type 5-letter English words and tap Guess/Enter. As you type each slot, its A–Z bracket highlights and out-of-range keys dim softly.',
         tips: [
           'GREEN (✓): Exact letter in the exact slot.',
           'AMBER (≤3← / ≤3→): Target letter is within 1–3 letters earlier or later alphabetically.',
@@ -1585,7 +1610,7 @@ body.in-arena .od-shell {
         controls: 'Tap digits on the compact 4×4 keypad (± toggles negative, ⌫ deletes, Skip passes, Enter submits) or use a desktop keyboard.',
         tips: [
           'Multi-step expressions always include explicit parentheses — zero order-of-operations ambiguity.',
-          'Every division evaluates cleanly to an exact integer. Build a streak (🔥) for momentum!'
+          'Every division evaluates cleanly to an exact integer. Build a streak (★) for momentum!'
         ]
       }
     },
@@ -1594,7 +1619,7 @@ body.in-arena .od-shell {
       desc: 'Procedurally generated 7×7 crossword powered by Datamuse. Most correct entries wins!',
       manual: {
         goal: 'Solve the entire 7×7 crossword first — or have the most 100% correct entries when 120 seconds end.',
-        controls: 'Tap any white cell and type on the docked QWERTY keyboard right beneath the grid (zero scrolling!). Tap the same cell or the 1A ⇄ badge to switch Across/Down. Use ‹ › to cycle clues, or tap ☰ on mobile to open the All Clues overlay.',
+        controls: 'Tap any white cell and type on the docked QWERTY keyboard right beneath the grid (zero scrolling!). Tap the same cell or the 1A ⇄ badge to switch Across/Down. Typing forward skips already-filled crossing squares automatically.',
         tips: [
           'Every puzzle is procedurally generated on demand using symmetric 7×7 skeletons and Datamuse live words/definitions (with instant procedural offline fallback).',
           'Clues turn green with strikethrough once every letter in that entry is 100% correct.'
@@ -1602,10 +1627,10 @@ body.in-arena .od-shell {
       }
     },
     {
-      id: 'clueflurry', name: 'Clue Flurry', short: 'Clues', icon: '✦', color: '#E11D48', bg: '#FFF1F2', time: '30s',
-      desc: 'Rapid-fire crosswordese & trivia blitz with 2 skips in 30s.',
+      id: 'clueflurry', name: 'Clue Flurry', short: 'Clues', icon: '✦', color: '#E11D48', bg: '#FFF1F2', time: '40s',
+      desc: 'Rapid-fire crosswordese & trivia blitz with 2 skips in 40s.',
       manual: {
-        goal: 'Nail as many snappy crosswordese & trivia clues as you can in 30 seconds.',
+        goal: 'Nail as many snappy crosswordese & trivia clues as you can in 40 seconds.',
         controls: 'Type on the docked QWERTY keyboard (or hardware keyboard). Answers auto-check the moment you enter the final letter!',
         tips: [
           'Every answer is 3–6 letters long — watch the category tag and letter boxes for quick hints.',
@@ -1614,14 +1639,14 @@ body.in-arena .od-shell {
       }
     },
     {
-      id: 'reflex', name: 'Quick Draw', short: 'Reflex', icon: '◎', color: '#EA580C', bg: '#FFF7ED', time: '0–10s',
-      desc: 'Hold steady until the beacon flashes GREEN, then tap fastest without false-starting.',
+      id: 'reflex', name: 'Quick Draw', short: 'Reflex', icon: '◎', color: '#EA580C', bg: '#FFF7ED', time: '3× Flash',
+      desc: '3-flash average reflex duel. Wait for GREEN, tap fastest; +300ms false-start penalty.',
       manual: {
-        goal: 'Tap the giant TAP! pad faster than your opponent after the beacon turns GREEN (random 0.9s–9.7s delay).',
-        controls: 'Tap the orange TAP! pad (instant pointerdown detection) or press Space / Enter on desktop.',
+        goal: 'Achieve the lowest 3-flash average reaction time across 3 consecutive green flashes (0.95s–3.8s random delays).',
+        controls: 'Tap the giant TAP! pad (instant pointerdown detection) or press Space / Enter on desktop.',
         tips: [
-          'Tapping while the beacon is still RED is an instant False Start DQ!',
-          'In P2P mode, both players verify times via SHA-256 commit-reveal.'
+          'First false start while RED adds a +300ms penalty to that flash and re-arms it; a second false start is an instant DQ!',
+          'In P2P mode, both players verify all 3 flash times via SHA-256 commit-reveal.'
         ]
       }
     }
@@ -1632,74 +1657,111 @@ body.in-arena .od-shell {
   const FIXED_BOTS = {
     casual: {
       key: 'casual', label: 'Casual', badge: 'Relaxed', elo: 820, color: '#0D9488', bg: '#F0FDFA',
-      desc: 'Sudoku ~16m · Triples 2–4 · Words 4–5L · Drift 5–6g · Math 6–9 · Xword ~35% · Flurry 2–4 · Reflex ~385ms',
-      bars: { sudoku:['~16m',24], triples:['2–4',24], wordsprint:['4–5L',30], driftword:['5–6g',30], mathsprint:['6–9',24], crossword:['~35%',30], clueflurry:['2–4',24], reflex:['~385ms',26] }
+      desc: 'Sudoku ~14.5m · Triples 2–4 · Words 4–5L · Drift ~28% · Math 6–8 · Xword 5/14 · Flurry 3–5 · Reflex ~380ms',
+      bars: { sudoku:['~14.5m',24], triples:['2–4',24], wordsprint:['4–5L',28], driftword:['~28%',28], mathsprint:['6–8',25], crossword:['~35%',30], clueflurry:['3–5',25], reflex:['~380ms',26] }
     },
     medium: {
       key: 'medium', label: 'Medium', badge: 'Balanced', elo: 1250, color: '#D97706', bg: '#FFFBEB',
-      desc: 'Sudoku ~9m · Triples 5–7 · Words 5–6L · Drift 4–5g · Math 13–17 · Xword ~60% · Flurry 5–7 · Reflex ~275ms',
-      bars: { sudoku:['~9m',56], triples:['5–7',52], wordsprint:['5–6L',60], driftword:['4–5g',60], mathsprint:['13–17',55], crossword:['~60%',58], clueflurry:['5–7',54], reflex:['~275ms',58] }
+      desc: 'Sudoku ~8m · Triples 5–7 · Words 5–6L · Drift ~55% · Math 11–14 · Xword 7–8/14 · Flurry 6–8 · Reflex ~305ms',
+      bars: { sudoku:['~8m',54], triples:['5–7',50], wordsprint:['5–6L',54], driftword:['~55%',54], mathsprint:['11–14',52], crossword:['~56%',55], clueflurry:['6–8',52], reflex:['~305ms',54] }
     },
     sharp: {
       key: 'sharp', label: 'Sharp', badge: 'Rival', elo: 1780, color: '#E11D48', bg: '#FFF1F2',
-      desc: 'Sudoku ~3.6m · Triples 10–13 · Words Top 18% · Drift 3–4g · Math 22–27 · Xword ~92% · Flurry 10–12 · Reflex ~205ms',
-      bars: { sudoku:['~3.6m',90], triples:['10–13',88], wordsprint:['Top 18%',90], driftword:['3–4g',90], mathsprint:['22–27',88], crossword:['~92%',92], clueflurry:['10–12',88], reflex:['~205ms',90] }
+      desc: 'Sudoku ~4.0m · Triples 10–12 · Words 6–7L · Drift ~88% · Math 19–23 · Xword ~90% · Flurry 11–13 · Reflex ~230ms',
+      bars: { sudoku:['~4.0m',86], triples:['10–12',84], wordsprint:['6–7L',84], driftword:['~88%',86], mathsprint:['19–23',86], crossword:['~90%',88], clueflurry:['11–13',86], reflex:['~230ms',86] }
     }
   };
 
-  /* Continuous Parametric Bot Model: smoothly maps any ELO (600..2400) to realistic human-like parameters */
+  /* Continuous Parametric Bot Model: smoothly maps any ELO (600..2400) to calibrated human-like parameters */
   function eloToBotParams(elo) {
     const clamped = Math.max(600, Math.min(2400, Number(elo) || 1200));
-    const u = (clamped - 600) / 1800; // 0.0 at 600, 0.333 at 1200, 0.667 at 1800, 1.0 at 2400
+    const u = (clamped - 600) / 1800; // 0.0 at 600, 0.333 at 1200, 0.656 at 1780, 1.0 at 2400
     const lerp = (a, b, t) => a + (b - a) * t;
-    // Exponential curve for Sudoku solve speed: ~1320s (22m) at 600 -> ~570s (9.5m) at 1200 -> ~220s (3.7m) at 1800 -> ~108s (1.8m) at 2400
-    const sdkTotalSec = Math.round(1320 * Math.pow(108 / 1320, u));
-    const sdkAvgCellMs = (sdkTotalSec * 1000) / 48;
+
+    // 1. Sudoku: compensate scan + mistake + hesitation overhead so effective solve time hits exact targets
+    //    (600 -> 20.0m, 820 -> 14.4m, 1200 -> 8.5m, 1500 -> 5.8m, 1780 -> 4.0m, 2400 -> 1.8m)
+    const sdkTargetMs = Math.round(1200000 * Math.pow(108 / 1200, Math.pow(u, 0.95)));
+    const sdkScan = [Math.round(lerp(13000, 1800, u)), Math.round(lerp(19000, 3200, u))];
+    const sdkHesProb = lerp(0.22, 0.03, u);
+    const sdkHesMs = [Math.round(lerp(5000, 900, u)), Math.round(lerp(9000, 1800, u))];
+    const sdkMistProb = lerp(0.18, 0.015, u);
+    const sdkFixMs = [Math.round(lerp(4200, 800, u)), Math.round(lerp(7000, 1500, u))];
+    const scanAvg = 0.5 * (sdkScan[0] + sdkScan[1]);
+    const hesAvg = 0.5 * (sdkHesMs[0] + sdkHesMs[1]);
+    const fixAvg = 0.5 * (sdkFixMs[0] + sdkFixMs[1]);
+    const mRatio = sdkMistProb / (1 - sdkMistProb);
+    const perCellBudget = Math.max(1200, (sdkTargetMs - scanAvg) / 48);
+    const overhead = mRatio * fixAvg + sdkHesProb * hesAvg;
+    const sdkAvgCellMs = Math.max(900, (perCellBudget - overhead) / (1 + 0.7 * mRatio));
+
+    // 2. Prism Triples (90s): 600 -> 1-2, 820 -> 2-4, 1200 -> 4-6, 1500 -> 7-9, 1780 -> 9-12, 2400 -> 15-18
+    const tpCenter = lerp(1.5, 16.5, Math.pow(u, 1.24));
+    const tpSpread = lerp(0.6, 1.5, u);
+    const tpMin = Math.max(1, Math.round(tpCenter - tpSpread));
+    const tpMax = Math.max(tpMin + 1, Math.round(tpCenter + tpSpread));
+
+    // 3. Word Sprint (35s): smooth effective length 3.7L (600) -> 4.3L (820) -> 5.2L (1200) -> 6.0L (1500) -> 6.6L (1780) -> 7.8L (2400)
+    const wsTargetLen = lerp(4.15, 8.25, Math.pow(u, 0.90));
+
+    // 4. DriftWord (90s): human-calibrated deduction curve (~15% -> ~28% -> ~50% -> ~75% -> ~90% -> ~99% solve)
+    const dwDelay = [Math.round(lerp(17000, 5000, u)), Math.round(lerp(24000, 8000, u))];
+    const dwStrictProb = lerp(0.10, 0.90, Math.pow(u, 1.28));
+    const dwSlack = u < 0.10 ? 4 : (u < 0.38 ? 3 : (u < 0.58 ? 2 : (u < 0.78 ? 1 : 0)));
+    const dwNoLuckyTurn = u < 0.42 ? 3 : (u < 0.68 ? 2 : 1);
+    const dwFocusCols = u < 0.60 ? 2 : 3;
+
+    // 5. Math Sprint (45s): 600 -> 3-5, 820 -> 6-8, 1200 -> 10-13, 1500 -> 15-18, 1780 -> 19-23, 2400 -> 28-33
+    const msCenter = lerp(4.0, 30.5, Math.pow(u, 1.10));
+    const msSpread = lerp(0.9, 2.4, u);
+    const msMin = Math.max(3, Math.round(msCenter - msSpread));
+    const msMax = Math.max(msMin + 2, Math.round(msCenter + msSpread));
+
+    // 6. Midi Crossword (120s): 600 -> 3/14, 820 -> 4-5/14, 1200 -> 7/14, 1500 -> 10/14, 1780 -> 12-13/14, 2400 -> 14/14 (~84s)
+    const cwFrac = lerp(0.21, 1.40, Math.pow(u, 1.18));
+
+    // 7. Clue Flurry (40s): 600 -> 2-3, 820 -> 3-5, 1200 -> 5-7, 1500 -> 8-10, 1780 -> 10-13, 2400 -> 15-18
+    const cfCenter = lerp(2.2, 16.8, Math.pow(u, 1.12));
+    const cfSpread = lerp(0.65, 1.5, u);
+    const cfMin = Math.max(2, Math.round(cfCenter - cfSpread));
+    const cfMax = Math.max(cfMin + 1, Math.round(cfCenter + cfSpread));
+
+    // 8. Quick Draw (3-Flash Avg): 600 -> ~425ms, 820 -> ~376ms, 1200 -> ~318ms, 1500 -> ~278ms, 1780 -> ~242ms, 2400 -> ~175ms
+    const rxMean = Math.round(lerp(418, 172, Math.pow(u, 0.72)));
+
     return {
       elo: Math.round(clamped),
       u,
       sudoku: {
-        scan: [Math.round(lerp(14000, 1800, u)), Math.round(lerp(20000, 3200, u))],
-        cell: [Math.round(sdkAvgCellMs * 0.72), Math.round(sdkAvgCellMs * 1.28)],
-        hesProb: lerp(0.24, 0.03, u),
-        hesMs: [Math.round(lerp(5500, 1000, u)), Math.round(lerp(10000, 2000, u))],
-        mistProb: lerp(0.20, 0.015, u),
-        fixMs: [Math.round(lerp(4500, 900, u)), Math.round(lerp(7500, 1700, u))]
+        scan: sdkScan,
+        cell: [Math.round(sdkAvgCellMs * 0.74), Math.round(sdkAvgCellMs * 1.26)],
+        hesProb: sdkHesProb,
+        hesMs: sdkHesMs,
+        mistProb: sdkMistProb,
+        fixMs: sdkFixMs
       },
-      triples: {
-        min: Math.max(1, Math.round(lerp(1.2, 16, u))),
-        max: Math.max(2, Math.round(lerp(2.6, 20, u)))
-      },
+      triples: { min: tpMin, max: tpMax },
       wordsprint: {
-        // Percentile from top of buildable words (0.85 = bottom-ish at 600 ELO; 0.04 = top 4% at 2400 ELO)
-        topFrac: lerp(0.85, 0.04, Math.pow(u, 0.9)),
-        maxLenCap: Math.round(lerp(4.4, 11, u)),
-        firstMs: [Math.round(lerp(9000, 3200, u)), Math.round(lerp(14000, 5600, u))],
-        upProb: lerp(0.55, 1.0, u),
-        upMs: [Math.round(lerp(19000, 12500, u)), Math.round(lerp(26000, 21000, u))]
+        targetLen: wsTargetLen,
+        firstMs: [Math.round(lerp(9500, 3400, u)), Math.round(lerp(15000, 6200, u))],
+        upProb: lerp(0.65, 0.98, u),
+        upMs: [Math.round(lerp(21000, 14000, u)), Math.round(lerp(31000, 25000, u))]
       },
       driftword: {
-        delay: [Math.round(lerp(9800, 2900, u)), Math.round(lerp(13500, 4400, u))],
-        strict: lerp(0.32, 1.0, Math.min(1, u * 1.25)),
-        smartBias: lerp(0.1, 0.95, u),
+        delay: dwDelay,
+        strictProb: dwStrictProb,
+        slack: dwSlack,
+        noLuckyTurn: dwNoLuckyTurn,
+        focusCols: dwFocusCols,
+        useMidpoint: u >= 0.64,
         maxG: 6
       },
-      mathsprint: {
-        min: Math.max(3, Math.round(lerp(4, 33, u))),
-        max: Math.max(5, Math.round(lerp(6, 39, u)))
-      },
-      crossword: {
-        // Fraction of entries solved within 120s (and finish seconds if >= 1.0)
-        frac: lerp(0.22, 1.45, Math.pow(u, 1.05))
-      },
-      clueflurry: {
-        min: Math.max(1, Math.round(lerp(1.3, 15, u))),
-        max: Math.max(2, Math.round(lerp(2.7, 19, u)))
-      },
+      mathsprint: { min: msMin, max: msMax },
+      crossword: { frac: cwFrac },
+      clueflurry: { min: cfMin, max: cfMax },
       reflex: {
-        meanMs: Math.round(lerp(445, 168, Math.pow(u, 0.82))),
-        jitterMs: Math.round(lerp(68, 22, u)),
-        dqChance: lerp(0.11, 0.012, u)
+        meanMs: rxMean,
+        jitterMs: Math.round(lerp(62, 20, u)),
+        dqChance: lerp(0.055, 0.008, u)
       }
     };
   }
@@ -2081,29 +2143,49 @@ body.in-arena .od-shell {
       this.save();
     },
     pickBotEloForGame(cid) {
-      const gElo = (this.data.perGame[cid] || { elo: 1200 }).elo;
-      const blended = 0.70 * gElo + 0.30 * this.data.overallElo;
-      const jitter = Math.round((Math.random() * 70) - 35); // ±35 natural variance
+      const g = this.data.perGame[cid] || { elo: 1200, played: 0 };
+      if (g.played === 0) {
+        // Welcoming opening anchor (~1140 ± 25) so unplayed games aren't spiked by other games
+        return Math.max(600, Math.min(2400, 1140 + Math.round(Math.random() * 50 - 25)));
+      }
+      const blended = 0.90 * g.elo + 0.10 * this.data.overallElo;
+      const jitter = Math.round((Math.random() * 60) - 30); // ±30 natural variance
       return Math.max(600, Math.min(2400, Math.round(blended + jitter)));
     },
-    calcDelta(playerElo, oppElo, score, playedCount) {
-      const expected = 1 / (1 + Math.pow(10, (oppElo - playerElo) / 400));
-      const K = playedCount < 8 ? 40 : (playerElo >= 1800 ? 16 : 24);
-      return Math.round(K * (score - expected));
+    kFactor(playerElo, playedCount) {
+      if (playedCount < 5) return 88;
+      if (playedCount < 10) return 44;
+      return playerElo >= 1800 ? 16 : 22;
     },
-    recordRound(cid, winner, botElo) {
+    calcDelta(playerElo, oppElo, score, playedCount, marginNorm = 0) {
+      const expected = 1 / (1 + Math.pow(10, (oppElo - playerElo) / 400));
+      const K = this.kFactor(playerElo, playedCount);
+      const m = Math.max(0, Math.min(1, Number(marginNorm) || 0));
+      const mult = (playedCount < 10 && score !== 0.5) ? (1 + 0.35 * m) : 1.0;
+      return Math.round(K * mult * (score - expected));
+    },
+    previewStakes(cid, botElo) {
+      const g = this.data.perGame[cid] || { elo: 1200, played: 0 };
+      const winDelta = this.calcDelta(g.elo, botElo, 1, g.played, 0);
+      const lossDelta = this.calcDelta(g.elo, botElo, 0, g.played, 0);
+      const tag = g.played < 5 ? `Cal ${g.played + 1}/5` : (g.played < 10 ? 'Settling' : 'Ranked');
+      return { winDelta, lossDelta, tag, gameElo: g.elo };
+    },
+    recordRound(cid, winner, botElo, marginNorm = 0) {
       const score = winner === 'p1' ? 1 : (winner === 'p2' ? 0 : 0.5);
       const g = this.data.perGame[cid] || (this.data.perGame[cid] = { elo: 1200, played: 0, w: 0, l: 0, d: 0 });
       const oldGameElo = g.elo;
-      const dGame = this.calcDelta(oldGameElo, botElo, score, g.played);
+      const dGame = this.calcDelta(oldGameElo, botElo, score, g.played, marginNorm);
       g.elo = Math.max(600, Math.min(2600, oldGameElo + dGame));
       g.played++;
       if (winner === 'p1') g.w++; else if (winner === 'p2') g.l++; else g.d++;
 
-      // Incremental overall ELO contribution scaled cleanly by round
+      // Incremental overall ELO calibrated by total rounds played across all challenges
+      const totalRounds = Object.values(this.data.perGame).reduce((acc, x) => acc + (x ? x.played : 0), 0);
       const oldOverall = this.data.overallElo;
-      const rawOverallDelta = this.calcDelta(oldOverall, botElo, score, this.data.matches * 4);
-      const scaledDelta = Math.round(rawOverallDelta * 0.45) || (score === 1 ? 1 : (score === 0 ? -1 : 0));
+      const rawOverallDelta = this.calcDelta(oldOverall, botElo, score, Math.floor(totalRounds / 2), marginNorm);
+      const scale = totalRounds <= 16 ? 0.52 : 0.42;
+      const scaledDelta = Math.round(rawOverallDelta * scale) || (score === 1 ? 1 : (score === 0 ? -1 : 0));
       this.data.overallElo = Math.max(600, Math.min(2600, oldOverall + scaledDelta));
       if (this.data.overallElo > this.data.peakElo) this.data.peakElo = this.data.overallElo;
       this.save();
@@ -2720,7 +2802,9 @@ body.in-arena .od-shell {
       if (liveCluesUsed > 0) Datamuse.saveCache();
     }
     for (const e of solved.entries) {
-      if (!e.clue) e.clue = CLUED_LEXICON[e.answer] || 'Common English word';
+      const localClue = CLUED_LEXICON[e.answer];
+      if (!e.clue) e.clue = localClue || 'Common English word';
+      else if (e.clue.length > 64 && localClue && localClue.length <= 44) e.clue = localClue;
     }
 
     const canonical = solved.grid.map(r => r.join('')).join('/') + '|' + solved.entries.map(e => `${e.num}${e.dir}:${e.answer}`).join(',');
@@ -3270,7 +3354,11 @@ body.in-arena .od-shell {
       fill.style.width = `${pct.toFixed(1)}%`;
       fill.style.background = ch.color;
       track.appendChild(fill);
-      tile.append(top, track);
+      const calTxt = g.played === 0 ? 'Unplayed · Cal 0/5'
+        : (g.played < 5 ? `Calibrating ${g.played}/5`
+        : (g.played < 10 ? `Settling · ${g.w}W-${g.l}L` : `Ranked · ${g.w}W-${g.l}L`));
+      const cal = makeEl('div', 'pg-cal mono', calTxt);
+      tile.append(top, track, cal);
       pgRoot.appendChild(tile);
 
       // Update mini ELO hint on Lobby card too
@@ -3329,15 +3417,21 @@ body.in-arena .od-shell {
     rPill.style.color = ch.color;
 
     const bPill = document.getElementById('ready-bot-pill');
+    const sPill = document.getElementById('ready-stakes-pill');
     if (State.mode === 'solo') {
       bPill.textContent = `Adaptive Bot · ${State.roundBotElo} ELO`;
       bPill.classList.remove('hidden');
+      const st = SoloElo.previewStakes(cid, State.roundBotElo);
+      sPill.textContent = `${st.tag} · Win +${st.winDelta} / Loss ${st.lossDelta}`;
+      sPill.classList.remove('hidden');
     } else if (State.mode === 'seed') {
       bPill.textContent = `${FIXED_BOTS[State.botKey].label} Bot`;
       bPill.classList.remove('hidden');
+      sPill.classList.add('hidden');
     } else {
       bPill.textContent = `P2P · ${State.oppName}`;
       bPill.classList.remove('hidden');
+      sPill.classList.add('hidden');
     }
 
     const t = document.getElementById('ready-title');
@@ -3454,7 +3548,7 @@ body.in-arena .od-shell {
     else if (cid === 'reflex') startReflex();
   }
 
-  function endRound(winner, p1Stat, p2Stat, detail = '') {
+  function endRound(winner, p1Stat, p2Stat, detail = '', marginNorm = 0) {
     if (State.roundEnded) return;
     State.roundEnded = true;
     clearTimers();
@@ -3468,7 +3562,7 @@ body.in-arena .od-shell {
 
     let eloInfo = null;
     if (State.mode === 'solo') {
-      eloInfo = SoloElo.recordRound(cid, winner, State.roundBotElo);
+      eloInfo = SoloElo.recordRound(cid, winner, State.roundBotElo, marginNorm);
       renderSoloDashboard();
     }
 
@@ -3652,7 +3746,8 @@ body.in-arena .od-shell {
       if (!State.s || State.roundEnded) return;
       const myOk = State.s.grid.filter((v, i) => State.s.puzzle[i] === 0 && v === State.s.sol[i]).length;
       if (P2P.connected) P2P.send({ type: 'SDK_GIVEUP', idx: State.roundIdx });
-      endRound('p2', `${myOk}/${State.s.blanks} (gave up)`, `${State.s.oppFilled}/${State.s.blanks} filled`, 'You forfeited the Sudoku round.');
+      const margin = Math.max(0.25, Math.min(1, (State.s.blanks - myOk) / Math.max(1, State.s.blanks)));
+      endRound('p2', `${myOk}/${State.s.blanks} (gave up)`, `${State.s.oppFilled}/${State.s.blanks} filled`, 'You forfeited the Sudoku round.', margin);
     });
   }
 
@@ -3709,7 +3804,8 @@ body.in-arena .od-shell {
         if (ptr >= empties.length) {
           const elapsed = fmtTime((Date.now() - State.s.startMs) / 1000);
           const myOk = State.s.grid.filter((v, i) => State.s.puzzle[i] === 0 && v === State.s.sol[i]).length;
-          endRound('p2', `${myOk}/${gen.blanks} filled`, `Solved in ${elapsed}`, `${State.oppName} completed the 9×9 grid first.`);
+          const margin = Math.max(0, Math.min(1, (gen.blanks - myOk) / Math.max(1, gen.blanks)));
+          endRound('p2', `${myOk}/${gen.blanks} filled`, `Solved in ${elapsed}`, `${State.oppName} completed the 9×9 grid first.`, margin);
         } else {
           let d = rRange(bp.cell[0], bp.cell[1]);
           if (Math.random() < bp.hesProb) d += rRange(bp.hesMs[0], bp.hesMs[1]);
@@ -3775,12 +3871,28 @@ body.in-arena .od-shell {
     const s = State.s;
     if (!s || State.activeScreen !== 'sudoku' || State.roundEnded || s.sel < 0 || s.puzzle[s.sel] !== 0) return;
     const i = s.sel;
-    s.history.push({ i, v: s.grid[i], notes: new Set(s.notes[i]) });
     Sound.click();
     if (s.notesMode && num !== 0) {
+      s.history.push({ i, v: s.grid[i], notes: new Set(s.notes[i]), clearedNotes: [], placedNum: 0 });
       if (s.notes[i].has(num)) s.notes[i].delete(num); else s.notes[i].add(num);
       patchSudokuCell(i); return;
     }
+    const clearedNotes = [];
+    if (num !== 0) {
+      const r = Math.floor(i / 9), c = i % 9, br = Math.floor(r / 3) * 3, bc = Math.floor(c / 3) * 3;
+      const seenPeers = new Set();
+      for (let k = 0; k < 9; k++) {
+        for (const pi of [r * 9 + k, k * 9 + c, (br + Math.floor(k / 3)) * 9 + (bc + (k % 3))]) {
+          if (pi !== i && !seenPeers.has(pi) && s.grid[pi] === 0 && s.notes[pi].has(num)) {
+            seenPeers.add(pi);
+            s.notes[pi].delete(num);
+            clearedNotes.push(pi);
+            patchSudokuCell(pi);
+          }
+        }
+      }
+    }
+    s.history.push({ i, v: s.grid[i], notes: new Set(s.notes[i]), clearedNotes, placedNum: num });
     s.grid[i] = num; s.notes[i].clear();
     patchSudokuCell(i); patchSudokuHighlights(); patchSudokuNumpad();
     const filled = s.grid.filter((v, idx) => s.puzzle[idx] === 0 && v !== 0).length;
@@ -3789,14 +3901,21 @@ body.in-arena .od-shell {
       const elapsed = fmtTime((Date.now() - s.startMs) / 1000);
       // Proof-of-Play: transmit full 81-digit grid so peer independently verifies every digit!
       if (P2P.connected) P2P.send({ type: 'SDK_SOLVED', idx: State.roundIdx, grid: s.grid.slice(), elapsed });
-      endRound('p1', `Solved in ${elapsed}`, `${s.oppFilled}/${s.blanks} filled`, 'Clean 9×9 solve!');
+      const margin = Math.max(0, Math.min(1, (s.blanks - s.oppFilled) / Math.max(1, s.blanks)));
+      endRound('p1', `Solved in ${elapsed}`, `${s.oppFilled}/${s.blanks} filled`, 'Clean 9×9 solve!', margin);
     }
   }
   function sdkUndo() {
     const s = State.s; if (!s || !s.history.length) return;
     const prev = s.history.pop();
     s.grid[prev.i] = prev.v; s.notes[prev.i] = prev.notes; s.sel = prev.i;
-    patchSudokuCell(prev.i); patchSudokuHighlights(); patchSudokuNumpad();
+    patchSudokuCell(prev.i);
+    if (prev.clearedNotes && prev.placedNum) {
+      for (const pi of prev.clearedNotes) {
+        if (s.grid[pi] === 0) { s.notes[pi].add(prev.placedNum); patchSudokuCell(pi); }
+      }
+    }
+    patchSudokuHighlights(); patchSudokuNumpad();
   }
 
   /* =========================================================================
@@ -3869,11 +3988,16 @@ body.in-arena .od-shell {
       State.tp.sel = [];
     });
     document.getElementById('tp-hint-btn').addEventListener('click', () => {
-      if (!State.tp) return;
+      if (!State.tp || State.roundEnded || State.tp.hintsLeft <= 0) return;
       const tr = findValidTriple(State.tp.board);
       if (tr) {
+        State.tp.hintsLeft--;
+        document.getElementById('tp-hints-left').textContent = String(State.tp.hintsLeft);
+        document.getElementById('tp-hint-btn').disabled = State.tp.hintsLeft <= 0;
         const el = DOM.tpCards[tr[0]];
         if (el) { el.classList.remove('pulse-hint'); void el.offsetWidth; el.classList.add('pulse-hint'); }
+        Sound.click();
+        document.getElementById('tp-feedback').textContent = `Pulse Hint highlighted one card (${State.tp.hintsLeft} left).`;
       }
     });
   }
@@ -3892,9 +4016,11 @@ body.in-arena .od-shell {
       peerBoard.push(...peerDeck.slice(peerNextIdx, peerNextIdx + 3)); peerNextIdx += 3;
     }
 
-    State.tp = { deck, nextIdx, board, peerDeck, peerNextIdx, peerBoard, sel: [], score: 0, oppScore: 0, timeLeft: 90 };
+    State.tp = { deck, nextIdx, board, peerDeck, peerNextIdx, peerBoard, sel: [], score: 0, oppScore: 0, hintsLeft: 2, timeLeft: 90 };
     document.getElementById('tp-my-score').textContent = '0';
     document.getElementById('tp-opp-score').textContent = '0';
+    document.getElementById('tp-hints-left').textContent = '2';
+    document.getElementById('tp-hint-btn').disabled = false;
     document.getElementById('tp-timer').textContent = '90s';
     document.getElementById('tp-timer').classList.remove('urgent');
     document.getElementById('tp-progress').style.width = '100%';
@@ -3916,7 +4042,8 @@ body.in-arena .od-shell {
       if (State.tp.timeLeft <= 5 && State.tp.timeLeft > 0) Sound.tick();
       if (State.tp.timeLeft <= 0) {
         const w = State.tp.score > State.tp.oppScore ? 'p1' : (State.tp.oppScore > State.tp.score ? 'p2' : 'draw');
-        endRound(w, `${State.tp.score} triples`, `${State.tp.oppScore} triples`);
+        const margin = Math.min(1, Math.abs(State.tp.score - State.tp.oppScore) / 5);
+        endRound(w, `${State.tp.score} triples`, `${State.tp.oppScore} triples`, '', margin);
       }
     }, 1000);
 
@@ -4033,12 +4160,48 @@ body.in-arena .od-shell {
     document.getElementById('ws-submit-btn').addEventListener('click', submitWordSprint);
   }
 
+  function buildBotWordPool(letters) {
+    const rackCounts = {};
+    for (const ch of letters) rackCounts[ch] = (rackCounts[ch] || 0) + 1;
+    const seen = new Set();
+    const out = [];
+    const suffixes = ['S', 'ES', 'ED', 'D', 'ING', 'ER', 'ERS', 'EST', 'LY'];
+    const tryAdd = w => {
+      if (w.length < 3 || w.length > 11 || seen.has(w)) return;
+      if (!canBuildWord(w, letters)) return;
+      if (WORD_SET.has(w) || Datamuse.matchesInflection(w)) {
+        seen.add(w);
+        out.push(w);
+      }
+    };
+    for (let i = 0; i < BOT_WORD_ARR.length; i++) {
+      const root = BOT_WORD_ARR[i];
+      if (root.length < 3 || root.length > 10) continue;
+      if (canBuildWord(root, letters)) {
+        if (!seen.has(root)) { seen.add(root); out.push(root); }
+        if (root.length >= 4 && root.length <= 7) {
+          for (let s = 0; s < suffixes.length; s++) tryAdd(root + suffixes[s]);
+        }
+      }
+      if (root.length >= 4 && root.endsWith('E')) {
+        const stem = root.slice(0, -1);
+        if (canBuildWord(stem, letters)) {
+          tryAdd(stem + 'ING');
+          tryAdd(stem + 'ER');
+          tryAdd(stem + 'ERS');
+          tryAdd(stem + 'EST');
+        }
+      }
+    }
+    return out;
+  }
+
   function startWordSprint() {
     const letters = genWordRack(State.seed);
-    State.ws = { letters, origRack: letters.slice(), used: [], found: [], bestWord: '', oppBest: 0, oppWord: '', checking: false, timeLeft: 30 };
+    State.ws = { letters, origRack: letters.slice(), used: [], found: [], bestWord: '', oppBest: 0, oppWord: '', checking: false, timeLeft: 35 };
     document.getElementById('ws-best-len').textContent = '0';
     document.getElementById('ws-opp-best').textContent = '0';
-    document.getElementById('ws-timer').textContent = '30s';
+    document.getElementById('ws-timer').textContent = '35s';
     document.getElementById('ws-timer').classList.remove('urgent');
     document.getElementById('ws-progress').style.width = '100%';
     document.getElementById('ws-feedback').textContent = 'Minimum 3 letters. Longest valid English word wins!';
@@ -4051,24 +4214,42 @@ body.in-arena .od-shell {
       const tEl = document.getElementById('ws-timer');
       tEl.textContent = `${State.ws.timeLeft}s`;
       tEl.classList.toggle('urgent', State.ws.timeLeft <= 6);
-      document.getElementById('ws-progress').style.width = `${Math.max(0, (State.ws.timeLeft / 30) * 100)}%`;
+      document.getElementById('ws-progress').style.width = `${Math.max(0, (State.ws.timeLeft / 35) * 100)}%`;
       if (State.ws.timeLeft <= 5 && State.ws.timeLeft > 0) Sound.tick();
       if (State.ws.timeLeft <= 0) {
         const ml = State.ws.bestWord.length, ol = State.ws.oppBest;
         const w = ml > ol ? 'p1' : (ol > ml ? 'p2' : 'draw');
-        endRound(w, State.ws.bestWord ? `${State.ws.bestWord} (${ml}L)` : 'None', State.ws.oppWord ? `${State.ws.oppWord} (${ol}L)` : `${ol}L`);
+        const margin = Math.min(1, Math.abs(ml - ol) / 3);
+        endRound(w, State.ws.bestWord ? `${State.ws.bestWord} (${ml}L)` : 'None', State.ws.oppWord ? `${State.ws.oppWord} (${ol}L)` : `${ol}L`, '', margin);
       }
     }, 1000);
 
     if (State.mode !== 'p2p') {
       const bp = eloToBotParams(State.roundBotElo).wordsprint;
-      const valid = BOT_WORD_ARR.filter(w => w.length >= 3 && w.length <= bp.maxLenCap && canBuildWord(w, letters))
-        .sort((a, b) => b.length - a.length);
-      const cut = Math.max(1, Math.ceil(valid.length * bp.topFrac));
-      const pool = valid.slice(0, cut);
-      const target = pool.length ? pool[Math.floor(Math.random() * Math.min(pool.length, 18))] : 'CAT';
-      const earlyPool = valid.filter(w => w.length >= 3 && w.length <= Math.max(4, target.length - 1));
-      const starter = earlyPool.length ? earlyPool[Math.floor(Math.random() * earlyPool.length)] : target;
+      const valid = buildBotWordPool(letters);
+      let maxAvail = 3;
+      const byLen = Object.create(null);
+      for (const w of valid) {
+        if (w.length > maxAvail) maxAvail = w.length;
+        if (!byLen[w.length]) byLen[w.length] = [];
+        byLen[w.length].push(w);
+      }
+      const z = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.2;
+      const desiredLen = Math.max(3, Math.min(maxAvail, Math.round(bp.targetLen + z * 1.15)));
+      const pickClosestLen = want => {
+        for (let d = 0; d <= 8; d++) {
+          if (byLen[want - d] && byLen[want - d].length) {
+            const arr = byLen[want - d]; return arr[Math.floor(Math.random() * arr.length)];
+          }
+          if (d > 0 && byLen[want + d] && byLen[want + d].length) {
+            const arr = byLen[want + d]; return arr[Math.floor(Math.random() * arr.length)];
+          }
+        }
+        return 'CAT';
+      };
+      const target = pickClosestLen(desiredLen);
+      const starterLen = Math.max(3, target.length - (Math.random() < 0.65 ? 1 : 2));
+      const starter = pickClosestLen(Math.min(target.length, starterLen));
 
       later(() => {
         if (State.roundEnded || !State.ws) return;
@@ -4223,18 +4404,138 @@ body.in-arena .od-shell {
     DOM.dwKeys = buildQwertyVkb(document.getElementById('dw-vkb'), dwOnKey, { enterLabel: 'Guess', enterColor: '#7C3AED' });
   }
 
+  function pickDriftBotGuess(st, bp) {
+    const turn = st.oppRows.length;
+    const openers = ['SLATE', 'CRANE', 'TRACE', 'STARE', 'PLANE', 'AUDIO', 'HEART', 'STONE', 'MUSIC', 'BREAD', 'LIGHT', 'HOUSE'];
+    if (turn === 0) return openers[Math.floor(Math.random() * (bp.useMidpoint ? 4 : openers.length))];
+    const br = computeDriftBrackets(st.oppRows);
+    const usedSet = new Set(st.oppRows.map(r => r.guess));
+    const strictTurn = Math.random() < bp.strictProb;
+    let cands = [];
+    if (strictTurn) {
+      for (let wi = 0; wi < DRIFT_VALID_ARR.length; wi++) {
+        const w = DRIFT_VALID_ARR[wi];
+        if (usedSet.has(w)) continue;
+        let ok = true;
+        for (let i = 0; i < 5; i++) {
+          const cc = w.charCodeAt(i) - 65;
+          const [lo, hi] = br[i];
+          if (lo === hi) { if (cc !== lo) { ok = false; break; } }
+          else if (cc < lo - bp.slack || cc > hi + bp.slack) { ok = false; break; }
+        }
+        if (ok) cands.push(w);
+      }
+    } else {
+      // Human-like partial-attention turn: track locked letters + subset of remaining columns
+      const locked = [], others = [];
+      for (let i = 0; i < 5; i++) (br[i][0] === br[i][1] ? locked : others).push(i);
+      const focus = locked.concat(shuffle(others, Math.random)).slice(0, bp.focusCols || 2);
+      for (let wi = 0; wi < DRIFT_VALID_ARR.length; wi++) {
+        const w = DRIFT_VALID_ARR[wi];
+        if (usedSet.has(w)) continue;
+        let ok = true;
+        for (let fi = 0; fi < focus.length; fi++) {
+          const i = focus[fi];
+          const cc = w.charCodeAt(i) - 65;
+          const [lo, hi] = br[i];
+          const pad = lo === hi ? 0 : 4;
+          if (cc < lo - pad || cc > hi + pad) { ok = false; break; }
+        }
+        if (ok) cands.push(w);
+      }
+    }
+    if (turn < bp.noLuckyTurn && cands.length > 1) {
+      const noT = cands.filter(w => w !== st.target);
+      if (noT.length) cands = noT;
+    }
+    if (!cands.length) return DRIFT_VALID_ARR[Math.floor(Math.random() * DRIFT_VALID_ARR.length)];
+    if (bp.useMidpoint && strictTurn && cands.length > 3) {
+      let bestW = cands[0], bestScore = 1e9;
+      const sampleN = Math.min(cands.length, 28);
+      for (let k = 0; k < sampleN; k++) {
+        const w = cands[Math.floor(Math.random() * cands.length)];
+        let sc = 0;
+        for (let i = 0; i < 5; i++) {
+          const mid = 0.5 * (br[i][0] + br[i][1]);
+          sc += Math.abs((w.charCodeAt(i) - 65) - mid);
+        }
+        if (sc < bestScore) { bestScore = sc; bestW = w; }
+      }
+      return bestW;
+    }
+    return cands[Math.floor(Math.random() * cands.length)];
+  }
+
+  function patchDriftActiveColGuide() {
+    const st = State.dw;
+    const done = !st || State.roundEnded || st.solved || st.rows.length >= 6;
+    const activeCol = done ? -1 : Math.min(4, st.cur.length);
+    const br = st ? computeDriftBrackets(st.rows) : Array.from({ length: 5 }, () => [0, 25]);
+    for (let i = 0; i < 5; i++) {
+      DOM.dwBrackets[i].classList.toggle('active-col', i === activeCol);
+    }
+    const [lo, hi] = activeCol >= 0 ? br[activeCol] : [0, 25];
+    for (let code = 0; code < 26; code++) {
+      const ch = String.fromCharCode(65 + code);
+      const kb = DOM.dwKeys[ch];
+      if (kb) kb.classList.toggle('out-range', activeCol >= 0 && (code < lo || code > hi));
+    }
+  }
+
+  function fastForwardDriftBot() {
+    const st = State.dw;
+    if (!st || State.roundEnded || State.mode === 'p2p' || st.botFastForward) return;
+    if (st.oppSolved || st.oppRows.length >= (st.botBp ? st.botBp.maxG : 6)) {
+      finalizeDriftWord();
+      return;
+    }
+    st.botFastForward = true;
+    if (st.botStepTimer) { clearTimeout(st.botStepTimer); st.botStepTimer = null; }
+    const bp = st.botBp;
+    let simElapsed = Date.now() - st.startMs;
+    let firstRem = Math.max(0, st.botPendingDelay - (Date.now() - st.botLastScheduledAt));
+    document.getElementById('dw-feedback').textContent = 'Fast-forwarding opponent…';
+
+    const ffStep = () => {
+      if (State.roundEnded || !State.dw) return;
+      const d = firstRem >= 0 ? firstRem : rRange(bp.delay[0], bp.delay[1]);
+      firstRem = -1;
+      simElapsed += d;
+      if (simElapsed > 90000 || st.oppSolved || st.oppRows.length >= bp.maxG) {
+        later(() => finalizeDriftWord(), 340);
+        return;
+      }
+      const ev = evalDrift(pickDriftBotGuess(st, bp), st.target);
+      patchDriftOppRow(ev);
+      if (ev.exact === 5) {
+        st.oppSolved = true;
+        later(() => finalizeDriftWord(), 420);
+      } else if (st.oppRows.length >= bp.maxG) {
+        later(() => finalizeDriftWord(), 420);
+      } else {
+        st.botStepTimer = later(ffStep, 320);
+      }
+    };
+    st.botStepTimer = later(ffStep, 320);
+  }
+
   function startDriftWord() {
     const rng = makeRng(State.seed + '-drift');
     const target = DRIFT_TARGETS[Math.floor(rng() * DRIFT_TARGETS.length)];
-    State.dw = { target, rows: [], cur: '', solved: false, checking: false, bestDelta: 999, oppRows: [], oppSolved: false, oppDelta: 999, timeLeft: 60 };
+    State.dw = {
+      target, rows: [], cur: '', solved: false, checking: false, bestDelta: 999,
+      oppRows: [], oppSolved: false, oppDelta: 999, timeLeft: 90,
+      startMs: Date.now(), botFastForward: false, botStepTimer: null,
+      botPendingDelay: 0, botLastScheduledAt: Date.now(), botBp: null
+    };
     document.getElementById('dw-opp-status').textContent = '0g';
     document.getElementById('dw-opp-delta').textContent = 'Δ —';
-    document.getElementById('dw-feedback').textContent = '≤3← / ≤3→ near · ← / → far · ↻ misplaced · Δ total drift';
-    document.getElementById('dw-timer').textContent = '60s';
+    document.getElementById('dw-feedback').textContent = 'Active column highlighted · ≤3←/→ near · ←/→ far · ↻ misplaced · Δ drift';
+    document.getElementById('dw-timer').textContent = '90s';
     document.getElementById('dw-timer').classList.remove('urgent');
     document.getElementById('dw-progress').style.width = '100%';
 
-    DOM.dwBrackets.forEach(b => { b.textContent = 'A–Z'; b.classList.remove('locked'); });
+    DOM.dwBrackets.forEach(b => { b.textContent = 'A–Z'; b.classList.remove('locked', 'active-col'); });
     for (let r = 0; r < 6; r++) {
       DOM.dwRows[r].tiles.forEach(o => { o.t.className = 'dw-tile'; o.ch.textContent = ''; o.sub.textContent = ''; });
       DOM.dwRows[r].mEl.textContent = '—'; DOM.dwRows[r].dEl.textContent = '';
@@ -4243,44 +4544,42 @@ body.in-arena .od-shell {
     Object.entries(DOM.dwKeys).forEach(([k, btn]) => {
       if (k.length === 1) btn.className = 'vkb-key';
     });
+    patchDriftActiveColGuide();
 
     every(() => {
-      if (State.roundEnded || !State.dw) return;
+      if (State.roundEnded || !State.dw || State.dw.botFastForward) return;
       State.dw.timeLeft--;
       const tEl = document.getElementById('dw-timer');
       tEl.textContent = `${State.dw.timeLeft}s`;
       tEl.classList.toggle('urgent', State.dw.timeLeft <= 10);
-      document.getElementById('dw-progress').style.width = `${Math.max(0, (State.dw.timeLeft / 60) * 100)}%`;
+      document.getElementById('dw-progress').style.width = `${Math.max(0, (State.dw.timeLeft / 90) * 100)}%`;
       if (State.dw.timeLeft <= 5 && State.dw.timeLeft > 0) Sound.tick();
       if (State.dw.timeLeft <= 0) finalizeDriftWord();
     }, 1000);
 
     if (State.mode !== 'p2p') {
       const bp = eloToBotParams(State.roundBotElo).driftword;
-      const openers = ['SLATE', 'CRANE', 'TRACE', 'STARE', 'PLANE', 'AUDIO'];
+      State.dw.botBp = bp;
+      const scheduleNext = () => {
+        const d = rRange(bp.delay[0], bp.delay[1]);
+        State.dw.botPendingDelay = d;
+        State.dw.botLastScheduledAt = Date.now();
+        State.dw.botStepTimer = later(step, d);
+      };
       const step = () => {
-        if (State.roundEnded || !State.dw || State.dw.oppSolved || State.dw.oppRows.length >= bp.maxG) return;
-        let g = openers[Math.floor(Math.random() * openers.length)];
-        if (State.dw.oppRows.length > 0) {
-          const br = computeDriftBrackets(State.dw.oppRows);
-          const cands = DRIFT_VALID_ARR.filter(w => {
-            if (State.dw.oppRows.some(r => r.guess === w)) return false;
-            if (Math.random() > bp.strict) return true;
-            for (let i = 0; i < 5; i++) { const cc = w.charCodeAt(i) - 65; if (cc < br[i][0] || cc > br[i][1]) return false; }
-            return true;
-          });
-          g = cands.length ? cands[Math.floor(Math.random() * cands.length)] : DRIFT_VALID_ARR[Math.floor(Math.random() * DRIFT_VALID_ARR.length)];
-        }
-        const ev = evalDrift(g, State.dw.target);
+        if (State.roundEnded || !State.dw || State.dw.botFastForward || State.dw.oppSolved || State.dw.oppRows.length >= bp.maxG) return;
+        const ev = evalDrift(pickDriftBotGuess(State.dw, bp), State.dw.target);
         patchDriftOppRow(ev);
         if (ev.exact === 5) {
           State.dw.oppSolved = true;
           if (State.dw.solved || State.dw.rows.length >= 6) finalizeDriftWord();
-        } else {
-          later(step, rRange(bp.delay[0], bp.delay[1]));
+        } else if (State.dw.oppRows.length < bp.maxG) {
+          scheduleNext();
+        } else if (State.dw.solved || State.dw.rows.length >= 6) {
+          finalizeDriftWord();
         }
       };
-      later(step, rRange(bp.delay[0], bp.delay[1]));
+      scheduleNext();
     }
   }
 
@@ -4301,6 +4600,7 @@ body.in-arena .od-shell {
       row.tiles[i].ch.textContent = ch;
       row.tiles[i].t.classList.toggle('filled', Boolean(ch));
     }
+    patchDriftActiveColGuide();
   }
 
   async function dwOnKey(k) {
@@ -4330,12 +4630,15 @@ body.in-arena .od-shell {
         row.tiles[i].ch.textContent = t.ch;
         row.tiles[i].t.className = `dw-tile ${t.st}`;
         row.tiles[i].sub.textContent = t.st === 'exact' ? '✓' : (t.st === 'near' ? `≤3${t.dir > 0 ? '→' : '←'}` : (t.dir > 0 ? '→' : '←'));
-        if (t.st === 'exact' && DOM.dwKeys[t.ch]) DOM.dwKeys[t.ch].className = 'vkb-key exact';
+        if (t.st === 'exact' && DOM.dwKeys[t.ch]) {
+          DOM.dwKeys[t.ch].classList.remove('elim');
+          DOM.dwKeys[t.ch].classList.add('exact');
+        }
       });
       if (ev.misplaced === 0) {
         ev.tiles.forEach(t => {
           const kb = DOM.dwKeys[t.ch];
-          if (t.st !== 'exact' && kb && !kb.classList.contains('exact')) kb.className = 'vkb-key elim';
+          if (t.st !== 'exact' && kb && !kb.classList.contains('exact')) kb.classList.add('elim');
         });
       }
       row.mEl.textContent = `↻${ev.misplaced}`;
@@ -4352,28 +4655,46 @@ body.in-arena .od-shell {
       if (P2P.connected) P2P.send({ type: 'DW_GUESS', idx: State.roundIdx, word: guess });
       if (ev.exact === 5) {
         st.solved = true; Sound.match();
+        patchDriftActiveColGuide();
         document.getElementById('dw-feedback').textContent = `Cracked in ${st.rows.length}!`;
         if (st.oppSolved || st.oppRows.length >= 6) finalizeDriftWord();
+        else if (State.mode !== 'p2p') fastForwardDriftBot();
       } else {
         Sound.click();
+        patchDriftActiveColGuide();
         document.getElementById('dw-feedback').textContent = `Δ ${ev.delta} · Misplaced ↻ ${ev.misplaced}`;
-        if (st.rows.length >= 6 && (st.oppSolved || st.oppRows.length >= 6)) finalizeDriftWord();
+        if (st.rows.length >= 6) {
+          if (st.oppSolved || st.oppRows.length >= 6) finalizeDriftWord();
+          else if (State.mode !== 'p2p') fastForwardDriftBot();
+        }
       }
     }
   }
 
   function finalizeDriftWord() {
     const st = State.dw; if (!st) return;
-    let w = 'draw';
-    if (st.solved && !st.oppSolved) w = 'p1';
-    else if (!st.solved && st.oppSolved) w = 'p2';
-    else if (st.solved && st.oppSolved) w = st.rows.length < st.oppRows.length ? 'p1' : (st.oppRows.length < st.rows.length ? 'p2' : 'draw');
-    else w = st.bestDelta < st.oppDelta ? 'p1' : (st.oppDelta < st.bestDelta ? 'p2' : 'draw');
+    let w = 'draw', margin = 0;
+    if (st.solved && !st.oppSolved) {
+      w = 'p1';
+      margin = Math.min(1, 0.55 + Math.min(0.45, ((st.oppDelta >= 999 ? 25 : st.oppDelta) / 30) * 0.45));
+    } else if (!st.solved && st.oppSolved) {
+      w = 'p2';
+      margin = Math.min(1, 0.55 + Math.min(0.45, ((st.bestDelta >= 999 ? 25 : st.bestDelta) / 30) * 0.45));
+    } else if (st.solved && st.oppSolved) {
+      w = st.rows.length < st.oppRows.length ? 'p1' : (st.oppRows.length < st.rows.length ? 'p2' : 'draw');
+      margin = Math.min(1, Math.abs(st.rows.length - st.oppRows.length) / 3);
+    } else {
+      w = st.bestDelta < st.oppDelta ? 'p1' : (st.oppDelta < st.bestDelta ? 'p2' : 'draw');
+      const d1 = st.bestDelta >= 999 ? 40 : st.bestDelta;
+      const d2 = st.oppDelta >= 999 ? 40 : st.oppDelta;
+      margin = Math.min(1, Math.abs(d1 - d2) / 18);
+    }
     endRound(
       w,
-      st.solved ? `Solved (${st.rows.length}g)` : `Δ ${st.bestDelta}`,
-      st.oppSolved ? `Solved (${st.oppRows.length}g)` : `Δ ${st.oppDelta}`,
-      `Secret word: ${st.target}`
+      st.solved ? `Solved (${st.rows.length}g)` : (st.bestDelta >= 999 ? 'No guess' : `Δ ${st.bestDelta}`),
+      st.oppSolved ? `Solved (${st.oppRows.length}g)` : (st.oppDelta >= 999 ? 'No guess' : `Δ ${st.oppDelta}`),
+      `Secret word: ${st.target}`,
+      margin
     );
   }
 
@@ -4449,19 +4770,26 @@ body.in-arena .od-shell {
       if (State.ms.timeLeft <= 5 && State.ms.timeLeft > 0) Sound.tick();
       if (State.ms.timeLeft <= 0) {
         const w = State.ms.score > State.ms.oppScore ? 'p1' : (State.ms.oppScore > State.ms.score ? 'p2' : 'draw');
-        endRound(w, `${State.ms.score} correct`, `${State.ms.oppScore} correct`);
+        const margin = Math.min(1, Math.abs(State.ms.score - State.ms.oppScore) / 6);
+        endRound(w, `${State.ms.score} correct`, `${State.ms.oppScore} correct`, '', margin);
       }
     }, 1000);
 
     if (State.mode !== 'p2p') {
       const bp = eloToBotParams(State.roundBotElo).mathsprint;
       const target = rInt(Math.random, bp.min, bp.max);
+      const tierWeight = n => n <= 4 ? 0.62 : n <= 8 ? 0.78 : n <= 13 ? 1.0 : n <= 18 ? 1.32 : n <= 24 ? 1.58 : 1.78;
+      const weights = Array.from({ length: target }, (_, i) => tierWeight(i + 1) * (0.82 + Math.random() * 0.36));
+      const totalW = weights.reduce((a, b) => a + b, 0) + 0.45;
+      let cumW = 0;
       for (let i = 0; i < target; i++) {
+        cumW += weights[i];
+        const tMs = Math.min(44200, Math.round((cumW / totalW) * 43500));
         later(() => {
           if (State.roundEnded || !State.ms) return;
           State.ms.oppScore++;
           document.getElementById('ms-opp-score').textContent = String(State.ms.oppScore);
-        }, (43000 / (target + 0.5)) * (i + 0.32 + Math.random() * 0.45));
+        }, tMs);
       }
     }
   }
@@ -4612,7 +4940,8 @@ body.in-arena .od-shell {
           State.cw.oppScore++;
           document.getElementById('cw-opp-score').textContent = String(State.cw.oppScore);
           if (State.cw.oppScore >= totalE) {
-            endRound('p2', `${State.cw.correct}/${totalE} entries`, `${totalE}/${totalE} (completed)`, `${State.oppName} solved the crossword first!`);
+            const margin = Math.min(1, (totalE - State.cw.correct) / Math.max(4, totalE * 0.45));
+            endRound('p2', `${State.cw.correct}/${totalE} entries`, `${totalE}/${totalE} (completed)`, `${State.oppName} solved the crossword first!`, margin);
           }
         }, (spanMs / (target + 0.4)) * (i + 0.35 + Math.random() * 0.4));
       }
@@ -4657,7 +4986,14 @@ body.in-arena .od-shell {
     }
     if (/^[A-Z]$/.test(k)) {
       st.user[st.r][st.c] = k; Sound.click();
-      if (pos >= 0 && pos < ae.cells.length - 1) [st.r, st.c] = ae.cells[pos + 1];
+      if (pos >= 0 && pos < ae.cells.length - 1) {
+        let nextPos = pos + 1;
+        for (let j = pos + 1; j < ae.cells.length; j++) {
+          const [nr, nc] = ae.cells[j];
+          if (!st.user[nr][nc]) { nextPos = j; break; }
+        }
+        [st.r, st.c] = ae.cells[nextPos];
+      }
       patchCrossword();
     }
   }
@@ -4712,7 +5048,8 @@ body.in-arena .od-shell {
     const opp = st.peerVerifiedScore !== null ? st.peerVerifiedScore : st.oppScore;
     const tot = st.puz.entries.length;
     const w = st.correct > opp ? 'p1' : (opp > st.correct ? 'p2' : 'draw');
-    endRound(w, `${st.correct}/${tot} entries`, `${opp}/${tot} entries`, `Puzzle source: ${st.puz.source}`);
+    const margin = Math.min(1, Math.abs(st.correct - opp) / Math.max(4, tot * 0.45));
+    endRound(w, `${st.correct}/${tot} entries`, `${opp}/${tot} entries`, `Puzzle source: ${st.puz.source}`, margin);
   }
 
   /* =========================================================================
@@ -4729,7 +5066,7 @@ body.in-arena .od-shell {
   function startClueFlurry() {
     State.cf = {
       deck: shuffle(CLUE_FLURRY_BANK, makeRng(State.seed + '-cf')),
-      idx: 0, peerSolvedSet: new Set(), typed: '', score: 0, oppScore: 0, streak: 0, skips: 2, timeLeft: 30
+      idx: 0, peerSolvedSet: new Set(), typed: '', score: 0, oppScore: 0, streak: 0, skips: 2, timeLeft: 40
     };
     document.getElementById('cf-my-score').textContent = '0';
     document.getElementById('cf-opp-score').textContent = '0';
@@ -4737,7 +5074,7 @@ body.in-arena .od-shell {
     document.getElementById('cf-skips-left').textContent = '2';
     document.getElementById('cf-skip-btn').disabled = false;
     clearEl(document.getElementById('cf-history'));
-    document.getElementById('cf-timer').textContent = '30s';
+    document.getElementById('cf-timer').textContent = '40s';
     document.getElementById('cf-timer').classList.remove('urgent');
     document.getElementById('cf-progress').style.width = '100%';
     document.getElementById('cf-feedback').textContent = 'Auto-checks on the last letter!';
@@ -4749,11 +5086,12 @@ body.in-arena .od-shell {
       const tEl = document.getElementById('cf-timer');
       tEl.textContent = `${State.cf.timeLeft}s`;
       tEl.classList.toggle('urgent', State.cf.timeLeft <= 6);
-      document.getElementById('cf-progress').style.width = `${Math.max(0, (State.cf.timeLeft / 30) * 100)}%`;
+      document.getElementById('cf-progress').style.width = `${Math.max(0, (State.cf.timeLeft / 40) * 100)}%`;
       if (State.cf.timeLeft <= 5 && State.cf.timeLeft > 0) Sound.tick();
       if (State.cf.timeLeft <= 0) {
         const w = State.cf.score > State.cf.oppScore ? 'p1' : (State.cf.oppScore > State.cf.score ? 'p2' : 'draw');
-        endRound(w, `${State.cf.score} clues`, `${State.cf.oppScore} clues`);
+        const margin = Math.min(1, Math.abs(State.cf.score - State.cf.oppScore) / 4);
+        endRound(w, `${State.cf.score} clues`, `${State.cf.oppScore} clues`, '', margin);
       }
     }, 1000);
 
@@ -4765,7 +5103,7 @@ body.in-arena .od-shell {
           if (State.roundEnded || !State.cf) return;
           State.cf.oppScore++;
           document.getElementById('cf-opp-score').textContent = String(State.cf.oppScore);
-        }, (28500 / (target + 0.5)) * (i + 0.35 + Math.random() * 0.45));
+        }, (38500 / (target + 0.5)) * (i + 0.35 + Math.random() * 0.45));
       }
     }
   }
@@ -4839,7 +5177,7 @@ body.in-arena .od-shell {
   }
 
   /* =========================================================================
-     18. CHALLENGE 8: QUICK DRAW (Reflex + P2P SHA-256 Commit-Reveal)
+     18. CHALLENGE 8: QUICK DRAW (3-Flash Average + P2P SHA-256 Commit-Reveal)
      ========================================================================= */
   function mountReflexOnce() {
     document.getElementById('rx-tap-btn').addEventListener('pointerdown', e => {
@@ -4849,91 +5187,189 @@ body.in-arena .od-shell {
   }
 
   function startReflex() {
-    const rng = makeRng(State.seed + '-rx');
-    const delayMs = 950 + Math.floor(rng() * 8600);
+    const rng = makeRng(State.seed + '-rx3');
+    const delays = [
+      950 + Math.floor(rng() * 2850),
+      950 + Math.floor(rng() * 2850),
+      950 + Math.floor(rng() * 2850)
+    ];
+    const retryDelays = [
+      1050 + Math.floor(rng() * 2100),
+      1050 + Math.floor(rng() * 2100),
+      1050 + Math.floor(rng() * 2100)
+    ];
     State.rx = {
-      phase: 'waiting', flashAt: 0, delayMs,
+      delays, retryDelays,
+      flashIdx: 0, phase: 'waiting', flashAt: 0,
+      times: [], curPenalty: 0, falseStarts: 0,
+      flashTimerId: null, timeoutTimerId: null,
       myMs: null, myDq: false, mySalt: genNonceHex(8),
-      peerCommit: '', peerMs: null, peerDq: false, peerRevealed: false
+      peerCommit: '', peerMs: null, peerDq: false, peerTimes: null, peerRevealed: false
     };
-    const beacon = document.getElementById('rx-beacon');
-    beacon.className = 'rx-beacon'; beacon.textContent = 'WAIT';
-    document.getElementById('rx-status-pill').textContent = 'Armed';
-    document.getElementById('rx-sub').textContent = 'Hold steady until GREEN, then TAP immediately!';
+    for (let i = 0; i < 3; i++) {
+      const ch = document.getElementById(`rx-chip-${i}`);
+      if (ch) { ch.textContent = `#${i + 1} —`; ch.className = 'rx-chip' + (i === 0 ? ' active' : ''); }
+    }
     document.getElementById('rx-readout').textContent = '';
-
-    later(() => {
-      if (!State.rx || State.roundEnded || State.rx.phase !== 'waiting') return;
-      State.rx.phase = 'go';
-      State.rx.flashAt = performance.now();
-      beacon.className = 'rx-beacon go'; beacon.textContent = 'GO!';
-      document.getElementById('rx-status-pill').textContent = 'TAP NOW!';
-      Sound.flash();
-      later(() => {
-        if (State.rx && !State.roundEnded && State.rx.phase === 'go') {
-          submitReflexResult(3000, false, true);
-        }
-      }, 3000);
-    }, delayMs);
+    armReflexFlash(false);
   }
 
-  function handleReflexTap() {
-    const st = State.rx; if (!st || State.roundEnded || st.phase === 'done' || st.phase === 'dq') return;
-    if (st.phase === 'waiting') {
-      st.phase = 'dq';
-      const beacon = document.getElementById('rx-beacon');
-      beacon.className = 'rx-beacon dq shake'; beacon.textContent = 'DQ';
-      document.getElementById('rx-readout').textContent = 'FALSE START!';
-      submitReflexResult(9999, true, false);
-    } else if (st.phase === 'go') {
+  function armReflexFlash(isRetry) {
+    const st = State.rx;
+    if (!st || State.roundEnded) return;
+    if (st.flashTimerId) { clearTimeout(st.flashTimerId); st.flashTimerId = null; }
+    if (st.timeoutTimerId) { clearTimeout(st.timeoutTimerId); st.timeoutTimerId = null; }
+    const idx = st.flashIdx;
+    st.phase = 'waiting';
+    const beacon = document.getElementById('rx-beacon');
+    beacon.className = 'rx-beacon';
+    beacon.textContent = 'WAIT';
+    document.getElementById('rx-flash-pill').textContent = `Flash ${idx + 1}/3`;
+    document.getElementById('rx-status-pill').textContent = isRetry ? 'Re-armed (+300ms)' : 'Armed';
+    document.getElementById('rx-sub').textContent = isRetry
+      ? `Flash ${idx + 1}/3 (+300ms penalty active) — wait for GREEN!`
+      : '3-flash average! Wait for GREEN, then TAP immediately.';
+    const chip = document.getElementById(`rx-chip-${idx}`);
+    if (chip && !isRetry) chip.className = 'rx-chip active';
+
+    const waitMs = isRetry ? st.retryDelays[idx] : st.delays[idx];
+    st.flashTimerId = later(() => {
+      if (!State.rx || State.roundEnded || State.rx.phase !== 'waiting' || State.rx.flashIdx !== idx) return;
+      State.rx.phase = 'go';
+      State.rx.flashAt = performance.now();
+      beacon.className = 'rx-beacon go';
+      beacon.textContent = 'GO!';
+      document.getElementById('rx-status-pill').textContent = 'TAP NOW!';
+      Sound.flash();
+      st.timeoutTimerId = later(() => {
+        if (State.rx && !State.roundEnded && State.rx.phase === 'go' && State.rx.flashIdx === idx) {
+          recordReflexFlash(2500, true);
+        }
+      }, 2500);
+    }, waitMs);
+  }
+
+  function recordReflexFlash(rawMs, timedOut) {
+    const st = State.rx;
+    if (!st || State.roundEnded) return;
+    if (st.timeoutTimerId) { clearTimeout(st.timeoutTimerId); st.timeoutTimerId = null; }
+    const idx = st.flashIdx;
+    const hadPen = st.curPenalty > 0;
+    const totalMs = Math.min(3500, rawMs + st.curPenalty);
+    st.times.push(totalMs);
+    st.curPenalty = 0;
+
+    const chip = document.getElementById(`rx-chip-${idx}`);
+    if (chip) {
+      chip.textContent = `#${idx + 1} ${totalMs}ms${hadPen ? '*' : ''}`;
+      chip.className = 'rx-chip ' + (hadPen ? 'fs' : 'done');
+    }
+    const avgSoFar = Math.round(st.times.reduce((a, b) => a + b, 0) / st.times.length);
+    document.getElementById('rx-readout').textContent = timedOut
+      ? `Flash ${idx + 1}: Timeout (${totalMs} ms)`
+      : `Flash ${idx + 1}: ${totalMs} ms${hadPen ? ' (+300ms pen)' : ''} · Avg ${avgSoFar} ms`;
+
+    if (st.times.length >= 3) {
       st.phase = 'done';
-      const myMs = Math.max(1, Math.round(performance.now() - st.flashAt));
-      document.getElementById('rx-readout').textContent = `${myMs} ms`;
-      submitReflexResult(myMs, false, false);
+      const myAvg = Math.round(st.times.reduce((a, b) => a + b, 0) / 3);
+      document.getElementById('rx-status-pill').textContent = `Avg ${myAvg} ms`;
+      later(() => submitReflexResult(myAvg, false, st.times.slice()), 360);
+    } else {
+      st.phase = 'between';
+      st.flashIdx++;
+      const beacon = document.getElementById('rx-beacon');
+      beacon.className = 'rx-beacon';
+      beacon.textContent = 'READY';
+      document.getElementById('rx-status-pill').textContent = `Next: ${st.flashIdx + 1}/3`;
+      later(() => armReflexFlash(false), 620);
     }
   }
 
-  async function submitReflexResult(ms, dq, dnf) {
-    const st = State.rx; if (!st) return;
-    st.myMs = ms; st.myDq = dq; st.myDnf = dnf;
+  function handleReflexTap() {
+    const st = State.rx;
+    if (!st || State.roundEnded || st.phase === 'done' || st.phase === 'dq' || st.phase === 'between') return;
+    if (st.phase === 'waiting') {
+      if (st.flashTimerId) { clearTimeout(st.flashTimerId); st.flashTimerId = null; }
+      st.falseStarts++;
+      Sound.bad();
+      const beacon = document.getElementById('rx-beacon');
+      if (st.falseStarts >= 2) {
+        st.phase = 'dq';
+        beacon.className = 'rx-beacon dq shake';
+        beacon.textContent = 'DQ';
+        const chip = document.getElementById(`rx-chip-${st.flashIdx}`);
+        if (chip) { chip.textContent = `#${st.flashIdx + 1} DQ`; chip.className = 'rx-chip fs'; }
+        document.getElementById('rx-readout').textContent = '2 FALSE STARTS — DQ!';
+        submitReflexResult(9999, true, st.times.slice());
+      } else {
+        st.phase = 'between';
+        st.curPenalty = 300;
+        beacon.className = 'rx-beacon dq shake';
+        beacon.textContent = '+300';
+        const chip = document.getElementById(`rx-chip-${st.flashIdx}`);
+        if (chip) { chip.textContent = `#${st.flashIdx + 1} +300ms`; chip.className = 'rx-chip fs'; }
+        document.getElementById('rx-readout').textContent = 'Early tap! +300ms penalty (1 more = DQ)';
+        later(() => armReflexFlash(true), 780);
+      }
+    } else if (st.phase === 'go') {
+      const myMs = Math.max(1, Math.round(performance.now() - st.flashAt));
+      Sound.match();
+      recordReflexFlash(myMs, false);
+    }
+  }
+
+  async function submitReflexResult(avgMs, dq, times) {
+    const st = State.rx; if (!st || State.roundEnded) return;
+    st.myMs = avgMs; st.myDq = dq; st.myTimes = times;
     if (State.mode === 'p2p' && P2P.connected) {
-      const hash = await sha256Hex(`${st.mySalt}:${ms}:${dq ? 1 : 0}`);
+      const hash = await sha256Hex(`${st.mySalt}:${avgMs}:${dq ? 1 : 0}:${times.join(',')}`);
       P2P.send({ type: 'RX_COMMIT', idx: State.roundIdx, hash });
       if (st.peerCommit) {
-        P2P.send({ type: 'RX_REVEAL', idx: State.roundIdx, salt: st.mySalt, ms, dq });
+        P2P.send({ type: 'RX_REVEAL', idx: State.roundIdx, salt: st.mySalt, ms: avgMs, dq, times });
       }
-      document.getElementById('rx-sub').textContent = 'Result committed — verifying opponent…';
+      document.getElementById('rx-sub').textContent = '3-flash average committed — verifying opponent…';
       maybeFinalizeP2pReflex();
       return;
     }
 
-    // Solo / Fixed Bot simulation
+    // Solo / Fixed Bot 3-flash simulation
     const bp = eloToBotParams(State.roundBotElo).reflex;
-    const oppDq = Math.random() < bp.dqChance;
-    // Gaussian-like jitter around meanMs
-    const z = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.4;
-    const oppMs = Math.max(135, Math.round(bp.meanMs + z * bp.jitterMs));
-    resolveReflexOutcome(ms, dq, dnf, oppMs, oppDq);
+    let oppFs = 0;
+    const oppTimes = [];
+    for (let i = 0; i < 3; i++) {
+      let pen = 0;
+      if (Math.random() < bp.dqChance) {
+        oppFs++;
+        if (oppFs >= 2) break;
+        pen = 300;
+      }
+      const z = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.4;
+      oppTimes.push(Math.max(125, Math.round(bp.meanMs + z * bp.jitterMs)) + pen);
+    }
+    const oppDq = oppFs >= 2;
+    const oppAvg = oppDq ? 9999 : Math.round(oppTimes.reduce((a, b) => a + b, 0) / 3);
+    resolveReflexOutcome(avgMs, dq, times, oppAvg, oppDq, oppTimes);
   }
 
   function maybeFinalizeP2pReflex() {
     const st = State.rx; if (!st || State.roundEnded) return;
     if (st.myMs !== null && st.peerRevealed) {
-      resolveReflexOutcome(st.myMs, st.myDq, st.myDnf, st.peerMs, st.peerDq);
+      resolveReflexOutcome(st.myMs, st.myDq, st.myTimes || [], st.peerMs, st.peerDq, st.peerTimes || []);
     }
   }
 
-  function resolveReflexOutcome(myMs, myDq, myDnf, oppMs, oppDq) {
-    const myLbl = myDq ? 'False Start' : (myDnf ? 'DNF (>3s)' : `${myMs} ms`);
-    const oppLbl = oppDq ? 'False Start' : (oppMs >= 3000 ? 'DNF (>3s)' : `${oppMs} ms`);
-    let w = 'draw', detail = '';
-    if (myDq && oppDq) { w = 'draw'; detail = 'Both players false-started!'; }
-    else if (myDq) { w = 'p2'; detail = 'Tapped before GREEN!'; }
-    else if (oppDq) { w = 'p1'; detail = `${State.oppName} false-started!`; }
-    else if (myMs < oppMs) { w = 'p1'; detail = `Faster by ${oppMs - myMs} ms!`; }
-    else if (oppMs < myMs) { w = 'p2'; detail = `${State.oppName} faster by ${myMs - oppMs} ms.`; }
-    else { w = 'draw'; detail = 'Dead heat to the millisecond!'; }
-    endRound(w, myLbl, oppLbl, detail);
+  function resolveReflexOutcome(myAvg, myDq, myTimes, oppAvg, oppDq, oppTimes) {
+    const myLbl = myDq ? 'DQ (2× FS)' : `${myAvg} ms avg`;
+    const oppLbl = oppDq ? 'DQ (2× FS)' : `${oppAvg} ms avg`;
+    let w = 'draw', head = '', margin = 0;
+    if (myDq && oppDq) { w = 'draw'; head = 'Both players disqualified (2× false start).'; }
+    else if (myDq) { w = 'p2'; head = 'Disqualified after 2 false starts.'; margin = 0.75; }
+    else if (oppDq) { w = 'p1'; head = `${State.oppName} disqualified (2× false start)!`; margin = 0.75; }
+    else if (myAvg < oppAvg) { w = 'p1'; head = `Faster average by ${oppAvg - myAvg} ms!`; margin = Math.min(1, (oppAvg - myAvg) / 140); }
+    else if (oppAvg < myAvg) { w = 'p2'; head = `${State.oppName} faster by ${myAvg - oppAvg} ms.`; margin = Math.min(1, (myAvg - oppAvg) / 140); }
+    else { w = 'draw'; head = 'Dead heat to the millisecond!'; }
+    const fmtList = arr => (arr && arr.length) ? arr.map(x => `${x}`).join('/') + 'ms' : 'DQ';
+    endRound(w, myLbl, oppLbl, `${head} (${fmtList(myTimes)} vs ${fmtList(oppTimes)})`, margin);
   }
 
   /* =========================================================================
@@ -5148,18 +5584,24 @@ body.in-arena .od-shell {
         if (typeof msg.hash === 'string' && /^[a-f0-9]{16,64}$/.test(msg.hash)) {
           State.rx.peerCommit = msg.hash;
           if (State.rx.myMs !== null) {
-            P2P.send({ type: 'RX_REVEAL', idx: State.roundIdx, salt: State.rx.mySalt, ms: State.rx.myMs, dq: State.rx.myDq });
+            P2P.send({ type: 'RX_REVEAL', idx: State.roundIdx, salt: State.rx.mySalt, ms: State.rx.myMs, dq: State.rx.myDq, times: State.rx.myTimes || [] });
           }
         } else P2P.strike('bad RX_COMMIT');
       } else if (t === 'RX_REVEAL') {
         if (!State.rx.peerCommit) { P2P.strike('reveal before commit'); return; }
         const salt = String(msg.salt || ''), ms = Number(msg.ms), dq = Boolean(msg.dq);
-        if (!/^[a-f0-9]{8,32}$/.test(salt) || !Number.isFinite(ms)) { P2P.strike('bad RX_REVEAL'); return; }
-        const expect = await sha256Hex(`${salt}:${ms}:${dq ? 1 : 0}`);
+        const times = Array.isArray(msg.times) ? msg.times.map(Number) : null;
+        if (!/^[a-f0-9]{8,32}$/.test(salt) || !Number.isFinite(ms) || !times || times.length > 3 || times.some(v => !Number.isInteger(v) || v < 1 || v > 3500)) {
+          P2P.strike('bad RX_REVEAL'); return;
+        }
+        if (!dq && times.length !== 3) { P2P.strike('bad RX_REVEAL count'); return; }
+        const expect = await sha256Hex(`${salt}:${ms}:${dq ? 1 : 0}:${times.join(',')}`);
         if (expect !== State.rx.peerCommit) { P2P.strike('RX hash mismatch'); return; }
-        // Plausibility floor: human reaction < 80ms flagged as DQ!
-        State.rx.peerDq = dq || (!dq && ms < 80);
-        State.rx.peerMs = Math.max(80, Math.min(9999, Math.round(ms)));
+        // Plausibility floor: any individual flash < 80ms flagged as DQ!
+        const computedAvg = dq ? 9999 : Math.round(times.reduce((a, b) => a + b, 0) / 3);
+        State.rx.peerDq = dq || times.some(v => v < 80);
+        State.rx.peerMs = Math.max(80, Math.min(9999, computedAvg));
+        State.rx.peerTimes = times;
         State.rx.peerRevealed = true;
         maybeFinalizeP2pReflex();
       }
